@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import slugify from "slugify";
 
 const categoryModel = new mongoose.Schema(
   {
@@ -8,14 +9,14 @@ const categoryModel = new mongoose.Schema(
       unique: true,
     },
     description: String,
-    parentCategory: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Category",
+    slug: {
+      type: String,
+      unique: true,
     },
     subCategory: [
       {
         type: mongoose.Schema.ObjectId,
-        ref: "Category",
+        ref: "subCategory",
       },
     ],
   },
@@ -23,5 +24,10 @@ const categoryModel = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+categoryModel.pre("save", async function (next) {
+  this.slug = slugify(this.name.toLowerCase());
+  next();
+});
 
 export const Category = mongoose.model("Category", categoryModel);
